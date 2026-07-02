@@ -20,6 +20,14 @@ vi.mock('../auth/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'user-1' } }),
 }));
 
+vi.mock('../chat/ChatPanel', () => ({
+  default: ({ eventId, userId, participantNames }: any) => (
+    <div data-testid="chat-panel">
+      chat for {eventId} as {userId} with {Object.keys(participantNames).length} names
+    </div>
+  ),
+}));
+
 const baseEvent: EventWithCount = {
   id: 'e1',
   creator_id: 'user-1',
@@ -75,5 +83,15 @@ describe('EventDetailPage', () => {
     await waitFor(() =>
       expect(screen.getByText('Treffen konnte nicht geladen werden.')).toBeInTheDocument()
     );
+  });
+
+  it('renders the ChatPanel with the event id, user id and participant names', async () => {
+    getEvent.mockResolvedValue(baseEvent);
+    listParticipants.mockResolvedValue(baseParticipants);
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByTestId('chat-panel')).toBeInTheDocument());
+    expect(screen.getByTestId('chat-panel')).toHaveTextContent('chat for e1 as user-1 with 1 names');
   });
 });

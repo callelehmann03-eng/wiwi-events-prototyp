@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { getEvent, listParticipants } from './api';
 import { CATEGORIES } from './categories';
 import JoinButton from './JoinButton';
+import ChatPanel from '../chat/ChatPanel';
 import type { EventParticipantRow, EventWithCount } from '../../types/database';
 
 function formatDateTime(iso: string): string {
@@ -81,6 +82,14 @@ export default function EventDetailPage() {
           ))}
         </ul>
       </div>
+
+      {user && (
+        <ChatPanel
+          eventId={event.id}
+          userId={user.id}
+          participantNames={Object.fromEntries(participants.map((p) => [p.user_id, p.name]))}
+        />
+      )}
     </div>
   );
 }
